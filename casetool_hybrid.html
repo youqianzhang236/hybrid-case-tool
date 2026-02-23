@@ -1,0 +1,2047 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>個案教學工具｜大學混合教學決策</title>
+    <style>
+        :root {
+            --bg: #f9fafb;
+            --paper: #ffffff;
+            --ink: #111827;
+            --muted: #6b7280;
+            --red: #ef4444;
+            --blue: #3b82f6;
+            --yellow: #f59e0b;
+            --green: #10b981;
+            --purple: #8b5cf6;
+            --teal: #14b8a6;
+            --border-w: 2.5px;
+            --border: var(--border-w) solid var(--ink);
+            --shadow: 4px 4px 0 var(--ink);
+            --radius: 14px;
+            --maxw: 800px;
+            --fs-h1: 28px;
+            --fs-h2: 22px;
+            --fs-body: 19px;
+            --fs-sm: 16px;
+            --ease-out: cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font-family: system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", Segoe UI, Roboto, Arial, sans-serif;
+            line-height: 1.65;
+            font-size: var(--fs-body);
+        }
+
+        .app {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: var(--border);
+        }
+
+        .topbar {
+            max-width: var(--maxw);
+            margin: 0 auto;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .brand {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        .brand .title {
+            font-weight: 900;
+            letter-spacing: 0.2px;
+            font-size: 20px;
+            line-height: 1.2;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .brand .subtitle {
+            font-size: 13px;
+            color: var(--muted);
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .spacer {
+            flex: 1;
+        }
+
+        .btn {
+            appearance: none;
+            border: var(--border);
+            background: var(--paper);
+            box-shadow: var(--shadow);
+            border-radius: var(--radius);
+            padding: 12px 20px;
+            font-weight: 800;
+            font-size: 18px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            user-select: none;
+            transition: transform .1s ease, box-shadow .1s ease, background-color .1s ease;
+            color: var(--ink);
+            text-decoration: none;
+        }
+
+        .btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0 var(--ink);
+        }
+
+        .btn.small {
+            padding: 8px 14px;
+            font-size: 15px;
+        }
+
+        .btn.primary {
+            background: var(--yellow);
+        }
+
+        .btn.danger {
+            background: var(--red);
+            color: #fff;
+        }
+
+        .btn.good {
+            background: var(--green);
+            color: #fff;
+        }
+
+        .btn:focus-visible {
+            outline: 3px solid rgba(59, 130, 246, 0.35);
+            outline-offset: 2px;
+        }
+
+        .drawer-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .3s ease;
+            z-index: 80;
+        }
+
+        .drawer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: min(86vw, 320px);
+            background: var(--paper);
+            border-right: var(--border);
+            transform: translateX(-100%);
+            transition: transform .3s var(--ease-out);
+            z-index: 90;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .drawer.open {
+            transform: translateX(0);
+        }
+
+        .drawer-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .drawer-head {
+            padding: 16px;
+            border-bottom: var(--border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .drawer-head .label {
+            font-weight: 900;
+            font-size: 18px;
+        }
+
+        .drawer-body {
+            padding: 20px;
+            overflow: auto;
+            flex: 1;
+        }
+
+        .navlist {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .navitem {
+            border: var(--border);
+            box-shadow: 2px 2px 0 var(--ink);
+            border-radius: var(--radius);
+            background: var(--paper);
+            padding: 16px;
+            cursor: pointer;
+            user-select: none;
+            transition: transform .1s ease, box-shadow .1s ease;
+        }
+
+        .navitem:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0 var(--ink);
+        }
+
+        .navitem .k {
+            font-weight: 900;
+            font-size: 18px;
+        }
+
+        .navitem .d {
+            font-size: 14px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        .navitem.active {
+            background: var(--yellow);
+        }
+
+        main {
+            flex: 1;
+            overflow: auto;
+        }
+
+        .wrap {
+            max-width: var(--maxw);
+            margin: 0 auto;
+            padding: 30px 20px 40px;
+        }
+
+        @media (min-width: 820px) {
+            .topbar {
+                padding: 16px 24px;
+            }
+            .wrap {
+                padding: 40px 24px 50px;
+            }
+        }
+
+        .page {
+            display: none;
+            animation: slideUp .4s var(--ease-out) both;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card {
+            background: var(--paper);
+            border: var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 28px;
+            margin-bottom: 28px;
+        }
+
+        .card .h {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 14px;
+            border: 2px solid var(--ink);
+            border-radius: 24px;
+            background: var(--paper);
+            font-weight: 900;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .chip.red { background: var(--red); color: #fff; }
+        .chip.blue { background: var(--blue); color: #fff; }
+        .chip.yellow { background: var(--yellow); color: var(--ink); }
+        .chip.green { background: var(--green); color: #fff; }
+        .chip.purple { background: var(--purple); color: #fff; }
+        .chip.teal { background: var(--teal); color: #fff; }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 12px;
+            border: 2px solid var(--ink);
+            border-radius: 999px;
+            font-weight: 900;
+            font-size: 13px;
+            box-shadow: 2px 2px 0 var(--ink);
+            background: var(--paper);
+        }
+
+        h1 {
+            margin: 0;
+            font-size: var(--fs-h1);
+            font-weight: 950;
+            line-height: 1.2;
+            letter-spacing: 0.2px;
+        }
+
+        h2 {
+            margin: 0;
+            font-size: var(--fs-h2);
+            font-weight: 950;
+            line-height: 1.3;
+        }
+
+        p {
+            margin: 12px 0 0;
+            color: var(--ink);
+        }
+
+        .hint {
+            color: var(--muted);
+            font-size: 15px;
+            margin-top: 10px;
+            line-height: 1.6;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 600px) {
+            .grid.two {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        label {
+            display: block;
+            font-weight: 900;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="password"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid var(--ink);
+            border-radius: var(--radius);
+            font-size: 18px;
+            font-family: inherit;
+            background: #fff;
+            outline: none;
+            transition: border-color .2s, background-color .2s;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            border-color: var(--blue);
+            background: #f0f7ff;
+        }
+
+        textarea {
+            min-height: 140px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        .row {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .row .btn {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .opt {
+            border: 2px solid var(--ink);
+            border-radius: var(--radius);
+            padding: 18px;
+            background: #fff;
+            box-shadow: 2px 2px 0 var(--ink);
+            margin-bottom: 16px;
+            transition: transform .1s, box-shadow .1s;
+        }
+
+        .opt:active {
+            transform: translate(1px, 1px);
+            box-shadow: 1px 1px 0 var(--ink);
+        }
+
+        .opt label {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            cursor: pointer;
+            margin: 0;
+        }
+
+        .opt input {
+            width: 20px;
+            height: 20px;
+            margin-top: 6px;
+            flex-shrink: 0;
+        }
+
+        .opt .t {
+            font-weight: 800;
+            font-size: 18px;
+        }
+
+        .opt .s {
+            font-size: 15px;
+            color: var(--muted);
+            margin-top: 6px;
+            display: block;
+            font-weight: normal;
+        }
+
+        .divider {
+            height: 2px;
+            background: var(--ink);
+            margin: 30px 0;
+            opacity: 0.1;
+        }
+
+        .kpi {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 20px;
+            border: var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            background: var(--yellow);
+            margin-top: 20px;
+        }
+
+        .kpi .big {
+            font-size: 24px;
+            font-weight: 950;
+        }
+
+        .kpi .small {
+            font-size: 14px;
+            font-weight: 900;
+        }
+
+        .v-cat {
+            border: var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            margin-bottom: 16px;
+            background: #fff;
+        }
+
+        .v-head {
+            padding: 16px 20px;
+            background: var(--bg);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 900;
+            user-select: none;
+        }
+
+        .v-head:hover {
+            background: #eff6ff;
+        }
+
+        .v-body {
+            display: none;
+            padding: 16px 20px;
+            border-top: var(--border);
+        }
+
+        .v-body.open {
+            display: block;
+        }
+
+        .v-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .v-chip {
+            padding: 8px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 99px;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            user-select: none;
+            transition: all .15s;
+        }
+
+        .v-chip.active {
+            border-color: var(--ink);
+            background: var(--ink);
+            color: #fff;
+            transform: scale(1.05);
+            box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.2);
+        }
+
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 40px;
+            transform: translateX(-50%);
+            background: var(--ink);
+            color: #fff;
+            padding: 14px 28px;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 15px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .3s ease;
+            z-index: 120;
+            max-width: 92vw;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+
+        .mono {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        .footer-nav {
+            display: flex;
+            gap: 16px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .footer-nav .btn {
+            flex: 1;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                transition: none !important;
+                animation: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <header>
+            <div class="topbar">
+                <button id="btnMenu" class="btn small">選單</button>
+                <div class="brand">
+                    <div class="title" id="topTitle">個案教學工具</div>
+                    <div class="subtitle" id="topSubtitle">單頁｜自動儲存｜可輸出 Markdown</div>
+                </div>
+                <div class="spacer"></div>
+                <button id="btnQuickExport" class="btn small primary">Markdown</button>
+            </div>
+        </header>
+
+        <div id="drawerBackdrop" class="drawer-backdrop"></div>
+        <div id="drawer" class="drawer">
+            <div class="drawer-head">
+                <span class="label">導覽</span>
+                <div class="spacer"></div>
+                <button id="btnCloseMenu" class="btn small">關閉</button>
+            </div>
+            <div class="drawer-body">
+                <ul id="navList" class="navlist"></ul>
+            </div>
+        </div>
+
+        <main>
+            <!-- ============================================================ -->
+            <!-- Page 1: Opening -->
+            <!-- ============================================================ -->
+            <div id="page_opening" class="page active" data-title="開場討論：觀察與提問" data-sub="你看到了什麼？你還想問些什麼？">
+                <div class="wrap">
+                    <h1>開場討論：觀察與提問</h1>
+
+                    <div class="card">
+                        <div class="h"><h2>情境</h2></div>
+                        <p>「明遠大學」是一所擁有 12 個學院、約 15,000 名學生的綜合型大學。疫情期間被迫全面遠距，如今回歸實體後，校方正在討論：<strong>是否應該將部分課程長期轉為「混合教學」模式？</strong></p>
+                        <p>支持者認為混合教學能提升彈性與效率；反對者擔心學習品質下降、數位落差擴大。校長要求教務處在下學期前提出方案。</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="h"><h2>討論</h2></div>
+                        <p>先把「學校、教師、學生」三者之間的關係講清楚：<br>
+                        學校想透過政策提升教學品質與競爭力；教師要面對教學現場的改變；學生的學習體驗和公平性是最終的檢驗標準。</p>
+                        <p><strong>請記錄你的心得或疑問</strong></p>
+                        <textarea data-key="opening_notes" placeholder="輸入你的觀察..."></textarea>
+                    </div>
+
+                    <div class="row">
+                        <button class="btn primary" data-next="page_intro">下一頁：基本資料</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================ -->
+            <!-- Page 2: Intro -->
+            <!-- ============================================================ -->
+            <div id="page_intro" class="page" data-title="基本資料" data-sub="必填">
+                <div class="wrap">
+                    <h1>基本資料</h1>
+                    <p class="hint">這些欄位會附在送出的資料中，方便分組彙整。</p>
+
+                    <div class="card">
+                        <label>班級/場次</label>
+                        <input type="text" data-key="class_name" placeholder="輸入班級或場次">
+
+                        <label style="margin-top: 20px;">組別</label>
+                        <input type="text" data-key="group_no" placeholder="請填數字">
+
+                        <label style="margin-top: 20px;">組名</label>
+                        <input type="text" data-key="group_name" placeholder="(可省略)">
+
+                        <label style="margin-top: 20px;">姓名</label>
+                        <input type="text" data-key="member_name" placeholder="必填">
+
+                        <label style="margin-top: 20px;">身份角色</label>
+                        <select data-key="role">
+                            <option value="">— 請選擇 —</option>
+                            <option value="學生">學生</option>
+                            <option value="教師">教師</option>
+                            <option value="行政人員">行政人員</option>
+                            <option value="旁聽者">旁聽者</option>
+                        </select>
+                    </div>
+
+                    <div class="kpi">
+                        <span class="small">身份狀態</span>
+                        <span class="big" id="kpiIdentity">尚未完成</span>
+                    </div>
+
+                    <div class="card" style="margin-top: 30px;">
+                        <h2>操作說明</h2>
+                        <h3 style="font-size: 18px; margin-top: 16px;">流程</h3>
+                        <p class="hint">請依課程節奏逐頁填寫。每一頁填完後，請按下方按鈕進入下一頁。所有填寫內容會自動儲存在瀏覽器中。</p>
+                    </div>
+
+                    <div class="row">
+                        <button class="btn primary" data-prev="page_opening">上一頁</button>
+                        <button class="btn primary" data-next="page_quality">下一頁：教學品質分析</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================ -->
+            <!-- Page 3: Quality -->
+            <!-- ============================================================ -->
+            <div id="page_quality" class="page" data-title="教學品質分析（四面向）" data-sub="導讀">
+                <div class="wrap">
+                    <h1>教學品質分析（四面向）</h1>
+                    <p class="hint">在決定教學模式之前，先從四個面向檢視「教學品質」的組成。思考混合教學對每個面向的影響。</p>
+
+                    <div class="card">
+                        <h2>1) 教學互動性</h2>
+                        <p>實體課堂有即時的眼神交流、舉手問答與小組討論；線上則有聊天室、即時投票、分組討論室等工具。混合模式能否兼顧兩者的優勢？</p>
+                    </div>
+
+                    <div class="card">
+                        <h2>2) 學習成效</h2>
+                        <p>研究顯示混合教學的學習成效因教學設計而異。錄影回放可強化複習，但缺乏現場壓力可能降低專注度。關鍵在教學設計，而非技術本身。</p>
+                    </div>
+
+                    <div class="card">
+                        <h2>3) 學生參與度</h2>
+                        <p>遠距學生容易「隱形」——關閉鏡頭、靜音旁聽。如何確保線上與實體學生都能積極參與，是混合教學最大的挑戰之一。</p>
+                    </div>
+
+                    <div class="card">
+                        <h2>4) 評量公正性</h2>
+                        <p>線上評量面臨學術誠信挑戰：代考、網路搜尋、AI 輔助作答。需要重新思考評量方式，從「防弊」轉向「真實評量」。</p>
+                    </div>
+
+                    <div class="card">
+                        <h2>小組討論</h2>
+                        <p><strong>你們認為混合教學對哪個面向的衝擊最大？為什麼？</strong></p>
+                        <textarea data-key="quality_notes" placeholder="記錄討論重點..."></textarea>
+                    </div>
+
+                    <div class="row">
+                        <button id="btnSubmitQuality" class="btn good">送出品質討論</button>
+                    </div>
+                    <p id="qualitySubmitHint" class="hint">尚未送出。</p>
+
+                    <div class="row" style="margin-top: 30px;">
+                        <button class="btn primary" data-prev="page_intro">上一頁</button>
+                        <button class="btn primary" data-next="page_q1">下一頁：Q1 第一次投票</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================ -->
+            <!-- Page 4: Q1 -->
+            <!-- ============================================================ -->
+            <div id="page_q1" class="page" data-title="Q1：你支持哪種教學模式？" data-sub="第一次投票">
+                <div class="wrap">
+                    <h1>Q1：你支持哪種教學模式？</h1>
+                    <p class="hint">請做出選擇，並勾選你最擔心的問題。</p>
+
+                    <div class="card">
+                        <h2>你的選擇</h2>
+                        <div class="opt">
+                            <label>
+                                <input type="radio" data-key-radio="q1_choice" value="A：維持全面實體教學">
+                                <div>
+                                    <span class="t">A：維持全面實體教學</span>
+                                    <span class="s">回歸傳統，所有課程皆為實體授課</span>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="opt">
+                            <label>
+                                <input type="radio" data-key-radio="q1_choice" value="B：導入混合教學模式">
+                                <div>
+                                    <span class="t">B：導入混合教學模式</span>
+                                    <span class="s">部分課程採實體＋遠距並行</span>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="opt">
+                            <label>
+                                <input type="radio" data-key-radio="q1_choice" value="C：全面轉為遠距教學">
+                                <div>
+                                    <span class="t">C：全面轉為遠距教學</span>
+                                    <span class="s">所有課程皆透過線上平台進行</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h2>你最擔心的問題（可複選）</h2>
+                        <div class="opt">
+                            <label>
+                                <input type="checkbox" data-key-check="q1_concerns" value="學生學習成效下降">
+                                <div><span class="t">學生學習成效下降</span></div>
+                            </label>
+                        </div>
+                        <div class="opt">
+                            <label>
+                                <input type="checkbox" data-key-check="q1_concerns" value="教師工作負擔增加">
+                                <div><span class="t">教師工作負擔增加</span></div>
+                            </label>
+                        </div>
+                        <div class="opt">
+                            <label>
+                                <input type="checkbox" data-key-check="q1_concerns" value="技術設備不穩定">
+                                <div><span class="t">技術設備不穩定</span></div>
+                            </label>
+                        </div>
+                        <div class="opt">
+                            <label>
+                                <input type="checkbox" data-key-check="q1_concerns" value="學生社交互動減少">
+                                <div><span class="t">學生社交互動減少</span></div>
+                            </label>
+                        </div>
+                        <div class="opt">
+                            <label>
+                                <input type="checkbox" data-key-check="q1_concerns" value="數位落差加劇不公平">
+                                <div><span class="t">數位落差加劇不公平</span></div>
+                            </label>
+                        </div>
+                        <div class="opt">
+                            <label>
+                                <input type="checkbox" data-key-check="q1_concerns" value="學術誠信難以維護">
+                                <div><span class="t">學術誠信難以維護</span></div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <label>補充說明</label>
+                        <textarea data-key="q1_reason" placeholder="詳細說明你的理由與擔憂..."></textarea>
+                    </div>
+
+                    <div class="row">
+                        <button id="btnSubmitQ1" class="btn good">送出 Q1</button>
+                    </div>
+                    <p id="q1SubmitHint" class="hint">尚未送出。</p>
+
+                    <div class="row" style="margin-top: 30px;">
+                        <button class="btn primary" data-prev="page_quality">上一頁</button>
+                        <button class="btn primary" data-next="page_q2">下一頁：Q2 成本分析</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================ -->
+            <!-- Page 5: Q2 -->
+            <!-- ============================================================ -->
+            <div id="page_q2" class="page" data-title="Q2：導入混合教學需要哪些成本？" data-sub="複選">
+                <div class="wrap">
+                    <h1>Q2：導入混合教學需要哪些成本？</h1>
+                    <p class="hint">請勾選你認為明遠大學需要投入的成本項目。</p>
+
+                    <div class="card">
+                        <div class="opt">
+                            <label>
+                                <input type="checkbox" data-key-check="q2_costs" value="平台授權與建置費用">
+                                <div>
+                                    <span class="t">平台授權與建置費用</span>
+                                    <span class="s">LMS 系統、視訊會議平台、雲端儲存等</span>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="opt">
+                            <label>
+                                <input type="checkbox" data-key-check="q2_costs" value="教師培訓與專業發展">
+                                <div>
+                                    <span class="t">教師培訓與專業發展</span>
+                                    <span class="s">數位教學技能、線上課程設計工作坊</span>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="opt">
+                            <label>
+                                <input type="checkbox" data-key-check="q2_costs" value="設備採購（攝影機、麥克風等）">
+                                <div>
+                                    <span class="t">設備採購（攝影機、麥克風等）</span>
+                                    <span class="s">教室端與教師端的硬體設備</span>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="opt">
+                            <label>
+                                <input type="checkbox" data-key-check="q2_costs" value="網路頻寬升級">
+                                <div>
+                                    <span class="t">網路頻寬升級</span>
+                                    <span class="s">校園骨幹網路、Wi-Fi 涵蓋率</span>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="opt">
+                            <label>
+                                <input type="checkbox" data-key-check="q2_costs" value="技術支援人力">
+                                <div>
+                                    <span class="t">技術支援人力</span>
+                                    <span class="s">IT 支援團隊、教學助理、數位學習中心</span>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="opt">
+                            <label>
+                                <input type="checkbox" data-key-check="q2_costs" value="教材數位化製作">
+                                <div>
+                                    <span class="t">教材數位化製作</span>
+                                    <span class="s">影片錄製、互動教材開發、字幕製作</span>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="opt">
+                            <label>
+                                <input type="checkbox" data-key-check="q2_costs" value="學生數位設備補助">
+                                <div>
+                                    <span class="t">學生數位設備補助</span>
+                                    <span class="s">筆電借用、網路費補貼、軟體授權</span>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="opt">
+                            <label>
+                                <input type="checkbox" data-key-check="q2_costs" value="教室改造（混合教學空間）">
+                                <div>
+                                    <span class="t">教室改造（混合教學空間）</span>
+                                    <span class="s">智慧教室、雙向互動設備、收音系統</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <label>其他補充</label>
+                        <input type="text" data-key="q2_other" placeholder="還有哪些成本？">
+                    </div>
+
+                    <div class="row">
+                        <button id="btnSubmitQ2" class="btn good">送出 Q2</button>
+                    </div>
+                    <p id="q2SubmitHint" class="hint">尚未送出。</p>
+
+                    <div class="row" style="margin-top: 30px;">
+                        <button class="btn primary" data-prev="page_q1">上一頁</button>
+                        <button class="btn primary" data-next="page_value">下一頁：利害關係人分析</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================ -->
+            <!-- Page 6: Value -->
+            <!-- ============================================================ -->
+            <div id="page_value" class="page" data-title="價值傳遞：利害關係人分析" data-sub="重點">
+                <div class="wrap">
+                    <h1>價值傳遞：利害關係人分析</h1>
+                    <p class="hint">混合教學不只是技術決策，更牽涉到多方利害關係人的價值感受。哪些價值最重要？它們如何被傳遞？</p>
+
+                    <div class="card">
+                        <h2>價值要素清單（點擊選擇）</h2>
+                        <p class="hint">請從下方六大類別中，點選你認為最關鍵的價值要素（可多選）。</p>
+                        <div id="valuePickerArea"></div>
+                    </div>
+
+                    <div class="card">
+                        <h2>討論任務</h2>
+                        <p><strong>根據上面選出的要素，說明這些價值如何透過「混合教學制度」傳遞給不同的利害關係人？</strong></p>
+                        <textarea data-key="value_notes" placeholder="記錄傳遞機制..."></textarea>
+                    </div>
+
+                    <div class="row">
+                        <button id="btnSubmitValue" class="btn good">送出價值討論</button>
+                    </div>
+                    <p id="valueSubmitHint" class="hint">尚未送出。</p>
+
+                    <div class="row" style="margin-top: 30px;">
+                        <button class="btn primary" data-prev="page_q2">上一頁</button>
+                        <button class="btn primary" data-next="page_q3">下一頁：Q3 關鍵決策者</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================ -->
+            <!-- Page 7: Q3 -->
+            <!-- ============================================================ -->
+            <div id="page_q3" class="page" data-title="Q3：誰是推動混合教學的關鍵決策者？" data-sub="單選">
+                <div class="wrap">
+                    <h1>Q3：誰是推動混合教學的關鍵決策者？</h1>
+                    <p class="hint">誰是那個「一旦他/她說不，事情就推不動」的人？</p>
+
+                    <div class="card">
+                        <div class="opt">
+                            <label>
+                                <input type="radio" data-key-radio="q3_choice" value="A：校長／副校長">
+                                <div>
+                                    <span class="t">A：校長／副校長</span>
+                                    <span class="s">掌握資源分配與策略方向</span>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="opt">
+                            <label>
+                                <input type="radio" data-key-radio="q3_choice" value="B：教務長">
+                                <div>
+                                    <span class="t">B：教務長</span>
+                                    <span class="s">負責教學政策與課程規劃</span>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="opt">
+                            <label>
+                                <input type="radio" data-key-radio="q3_choice" value="C：系所主管">
+                                <div>
+                                    <span class="t">C：系所主管</span>
+                                    <span class="s">決定系所層級的課程安排</span>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="opt">
+                            <label>
+                                <input type="radio" data-key-radio="q3_choice" value="D：第一線教師">
+                                <div>
+                                    <span class="t">D：第一線教師</span>
+                                    <span class="s">實際執行教學的核心角色</span>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="opt">
+                            <label>
+                                <input type="radio" data-key-radio="q3_choice" value="E：學生代表">
+                                <div>
+                                    <span class="t">E：學生代表</span>
+                                    <span class="s">教學的直接受益者與回饋來源</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <button id="btnSubmitQ3" class="btn good">送出 Q3</button>
+                    </div>
+                    <p id="q3SubmitHint" class="hint">尚未送出。</p>
+
+                    <div class="row" style="margin-top: 30px;">
+                        <button class="btn primary" data-prev="page_value">上一頁</button>
+                        <button class="btn primary" data-next="page_param">下一頁：導入方案設計</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================ -->
+            <!-- Page 8: Param -->
+            <!-- ============================================================ -->
+            <div id="page_param" class="page" data-title="機制設計：導入方案（每組交一份）" data-sub="分組">
+                <div class="wrap">
+                    <h1>機制設計：導入方案（每組交一份）</h1>
+                    <p class="hint">明遠大學目前有 12 個學院、約 800 門課程、500 位專任教師。不用糾結精準數字，重點是「邏輯」——怎麼導入？怎麼配套？怎麼知道有沒有效？</p>
+
+                    <div class="card">
+                        <label>1) 明遠大學推動混合教學的核心目標是什麼？（一句話）</label>
+                        <textarea data-key="param_goal" placeholder="輸入答案..."></textarea>
+                    </div>
+
+                    <div class="card">
+                        <label>2) 導入範圍與時程規劃？</label>
+                        <textarea data-key="param_scope" placeholder="哪些課程先試辦？分幾個階段？"></textarea>
+                    </div>
+
+                    <div class="card">
+                        <label>3) 教師支援與培訓配套？</label>
+                        <textarea data-key="param_training" placeholder="如何協助教師轉型？有什麼激勵措施？"></textarea>
+                    </div>
+
+                    <div class="card">
+                        <label>4) 最擔心的副作用？如何避免？</label>
+                        <textarea data-key="param_risk" placeholder="輸入答案..."></textarea>
+                    </div>
+
+                    <div class="card">
+                        <label>5) 用哪 2–3 個指標判斷成效？</label>
+                        <textarea data-key="param_metrics" placeholder="輸入答案..."></textarea>
+                    </div>
+
+                    <div class="card">
+                        <label>6) 經驗分享：你的學校或機構有類似經驗嗎？</label>
+                        <textarea data-key="param_experience" placeholder="輸入答案..."></textarea>
+                    </div>
+
+                    <div class="row">
+                        <button id="btnSubmitParam" class="btn good">送出導入方案</button>
+                    </div>
+                    <p id="paramSubmitHint" class="hint">尚未送出。</p>
+
+                    <div class="row" style="margin-top: 30px;">
+                        <button class="btn primary" data-prev="page_q3">上一頁</button>
+                        <button class="btn primary" data-next="page_debate">下一頁：辯論攻防</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================ -->
+            <!-- Page 9: Debate -->
+            <!-- ============================================================ -->
+            <div id="page_debate" class="page" data-title="辯論攻防（每組交一份）" data-sub="分組">
+                <div class="wrap">
+                    <h1>辯論攻防（每組交一份）</h1>
+                    <p class="hint">把同一件事拆開來看：誰得利？誰受害？哪些論點站得住腳？</p>
+
+                    <div class="card">
+                        <label>你們代表的立場</label>
+                        <select data-key="debate_camp">
+                            <option value="">— 請選擇立場 —</option>
+                            <option value="A 陣營（維持全面實體教學）">A 陣營（維持全面實體教學）</option>
+                            <option value="B 陣營（導入混合教學模式）">B 陣營（導入混合教學模式）</option>
+                            <option value="C 陣營（全面轉為遠距教學）">C 陣營（全面轉為遠距教學）</option>
+                        </select>
+                    </div>
+
+                    <div class="card">
+                        <label>教學品質論述：你的方案如何確保教學品質？</label>
+                        <textarea data-key="debate_quality" placeholder="輸入答案..."></textarea>
+                    </div>
+
+                    <div class="card">
+                        <label>成本效益論述：你的方案的投入與回報如何？</label>
+                        <textarea data-key="debate_cost" placeholder="輸入答案..."></textarea>
+                    </div>
+
+                    <div class="card">
+                        <label>公平性論述：你的方案如何處理公平性問題？</label>
+                        <textarea data-key="debate_fairness" placeholder="輸入答案..."></textarea>
+                    </div>
+
+                    <div class="card">
+                        <label>可行性論述：你的方案的實施可行性如何？</label>
+                        <textarea data-key="debate_feasibility" placeholder="輸入答案..."></textarea>
+                    </div>
+
+                    <div class="card">
+                        <label>配套措施：需要哪些配套來減少副作用？</label>
+                        <textarea data-key="debate_support" placeholder="輸入答案..."></textarea>
+                    </div>
+
+                    <div class="card">
+                        <label>詰問（攻擊別組的弱點）</label>
+                        <textarea data-key="debate_attack" placeholder="輸入答案..."></textarea>
+                    </div>
+
+                    <div class="row">
+                        <button id="btnSubmitDebate" class="btn good">送出辯論攻防</button>
+                    </div>
+                    <p id="debateSubmitHint" class="hint">尚未送出。</p>
+
+                    <div class="row" style="margin-top: 30px;">
+                        <button class="btn primary" data-prev="page_param">上一頁</button>
+                        <button class="btn primary" data-next="page_newplan">下一頁：新方案提案</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================ -->
+            <!-- Page 10: New Plan -->
+            <!-- ============================================================ -->
+            <div id="page_newplan" class="page" data-title="新方案提案（每組交一份）" data-sub="原型">
+                <div class="wrap">
+                    <h1>新方案提案（每組交一份）</h1>
+                    <p class="hint">有沒有辦法結合各家的優點？例如：A 的教學品質保障 ＋ B 的彈性 ＋ C 的效率。</p>
+
+                    <div class="card">
+                        <label>新方案類型</label>
+                        <select data-key="newplan_type">
+                            <option value="">— 請選擇方案類型 —</option>
+                            <option value="① 漸進式導入（先試辦再推廣）">① 漸進式導入（先試辦再推廣）</option>
+                            <option value="② 分流制（依課程性質決定模式）">② 分流制（依課程性質決定模式）</option>
+                            <option value="③ 自主選擇制（師生自由選擇）">③ 自主選擇制（師生自由選擇）</option>
+                            <option value="④ 自訂方案">④ 自訂方案</option>
+                        </select>
+                    </div>
+
+                    <div class="card">
+                        <label>方案名稱</label>
+                        <input type="text" data-key="newplan_name" placeholder="輸入方案名稱...">
+                    </div>
+
+                    <div class="card">
+                        <label>適用範圍</label>
+                        <input type="text" data-key="newplan_scope" placeholder="例如：大一必修、通識課程、研究所課程...">
+                    </div>
+
+                    <div class="card">
+                        <label>配套元素（可複選）</label>
+                        <p class="hint" style="margin-bottom: 16px;">請勾選你的方案包含的配套</p>
+                        <div class="opt">
+                            <label>
+                                <input type="checkbox" data-key-check="newplan_elements" value="教師培訓與獎勵機制">
+                                <div><span class="t">教師培訓與獎勵機制</span></div>
+                            </label>
+                        </div>
+                        <div class="opt">
+                            <label>
+                                <input type="checkbox" data-key-check="newplan_elements" value="學生數位設備補助">
+                                <div><span class="t">學生數位設備補助</span></div>
+                            </label>
+                        </div>
+                        <div class="opt">
+                            <label>
+                                <input type="checkbox" data-key-check="newplan_elements" value="彈性學習時間安排">
+                                <div><span class="t">彈性學習時間安排</span></div>
+                            </label>
+                        </div>
+                        <div class="opt">
+                            <label>
+                                <input type="checkbox" data-key-check="newplan_elements" value="品質監控與回饋機制">
+                                <div><span class="t">品質監控與回饋機制</span></div>
+                            </label>
+                        </div>
+                        <div class="opt">
+                            <label>
+                                <input type="checkbox" data-key-check="newplan_elements" value="技術支援常設團隊">
+                                <div><span class="t">技術支援常設團隊</span></div>
+                            </label>
+                        </div>
+                        <div class="opt">
+                            <label>
+                                <input type="checkbox" data-key-check="newplan_elements" value="定期檢討與調整機制">
+                                <div><span class="t">定期檢討與調整機制</span></div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <label>方案細節</label>
+                        <textarea data-key="newplan_detail" placeholder="詳細說明你的方案如何運作..."></textarea>
+                    </div>
+
+                    <div class="card">
+                        <label>追蹤指標（3 個）</label>
+                        <textarea data-key="newplan_metrics" placeholder="列出 3 個關鍵指標..."></textarea>
+                    </div>
+
+                    <div class="card">
+                        <label>風險與配套</label>
+                        <textarea data-key="newplan_risk" placeholder="說明風險與對應措施..."></textarea>
+                    </div>
+
+                    <div class="row">
+                        <button id="btnSubmitNewPlan" class="btn good">送出新方案</button>
+                    </div>
+                    <p id="newplanSubmitHint" class="hint">尚未送出。</p>
+
+                    <div class="row" style="margin-top: 30px;">
+                        <button class="btn primary" data-prev="page_debate">上一頁</button>
+                        <button class="btn primary" data-next="page_q4">下一頁：Q4 最終投票</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================ -->
+            <!-- Page 11: Q4 -->
+            <!-- ============================================================ -->
+            <div id="page_q4" class="page" data-title="Q4：你最終支持哪種教學模式？" data-sub="最終投票">
+                <div class="wrap">
+                    <h1>Q4：你最終支持哪種教學模式？</h1>
+                    <p class="hint">經過辯論與新方案討論，你現在的選擇是？</p>
+
+                    <div class="card">
+                        <h2>你的選擇</h2>
+                        <div class="opt">
+                            <label>
+                                <input type="radio" data-key-radio="q4_choice" value="A：維持全面實體教學">
+                                <div><span class="t">A：維持全面實體教學</span></div>
+                            </label>
+                        </div>
+                        <div class="opt">
+                            <label>
+                                <input type="radio" data-key-radio="q4_choice" value="B：導入混合教學模式">
+                                <div><span class="t">B：導入混合教學模式</span></div>
+                            </label>
+                        </div>
+                        <div class="opt">
+                            <label>
+                                <input type="radio" data-key-radio="q4_choice" value="C：全面轉為遠距教學">
+                                <div><span class="t">C：全面轉為遠距教學</span></div>
+                            </label>
+                        </div>
+                        <div class="opt">
+                            <label>
+                                <input type="radio" data-key-radio="q4_choice" value="新方案">
+                                <div>
+                                    <span class="t">新方案</span>
+                                    <span class="s">若選此項，請確保已填寫上一頁的新方案。</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <label>投票理由</label>
+                        <textarea data-key="q4_reason" placeholder="說明你改變或維持立場的原因..."></textarea>
+                    </div>
+
+                    <div class="row">
+                        <button id="btnSubmitQ4" class="btn good">送出 Q4</button>
+                    </div>
+                    <p id="q4SubmitHint" class="hint">尚未送出。</p>
+
+                    <div class="row" style="margin-top: 30px;">
+                        <button class="btn primary" data-prev="page_newplan">上一頁</button>
+                        <button class="btn primary" data-next="page_takeaways">下一頁：Takeaways</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================ -->
+            <!-- Page 12: Takeaways -->
+            <!-- ============================================================ -->
+            <div id="page_takeaways" class="page" data-title="Takeaways：帶走觀點" data-sub="解鎖">
+                <div class="wrap">
+                    <h1>Takeaways：帶走觀點</h1>
+
+                    <div class="card">
+                        <label>輸入密碼</label>
+                        <input type="password" id="take_pin" placeholder="提示：教學模式的英文關鍵字">
+                        <p id="take_pin_hint" class="hint">（未解鎖）</p>
+                    </div>
+
+                    <div id="take_box" style="display: none;">
+                        <div class="card">
+                            <h2>五點結論</h2>
+                            <ol style="margin: 16px 0 0; padding-left: 20px;">
+                                <li style="margin-bottom: 12px;">混合教學不是「省錢」的替代方案，而是需要更多投資的教學創新。</li>
+                                <li style="margin-bottom: 12px;">技術只是載體，教學設計才是核心。</li>
+                                <li style="margin-bottom: 12px;">公平性是最容易被忽略的面向——數位落差不只是設備問題，更涉及學習習慣、家庭支持與自律能力。</li>
+                                <li style="margin-bottom: 12px;">決策需要由下而上的參與——教師投入意願和學生回饋是關鍵，光靠行政命令推不動。</li>
+                                <li>沒有「最佳」模式，只有「最適」模式——因校制宜、因課制宜、因人制宜。</li>
+                            </ol>
+                        </div>
+
+                        <div class="card">
+                            <label>你自己的筆記</label>
+                            <textarea data-key="take_notes" placeholder="輸入你的 Takeaways..."></textarea>
+                        </div>
+
+                        <div class="row">
+                            <button id="btnSubmitTakeaways" class="btn good">送出筆記</button>
+                        </div>
+                        <p id="takeawaysSubmitHint" class="hint">尚未送出。</p>
+                    </div>
+
+                    <div class="row" style="margin-top: 30px;">
+                        <button class="btn primary" data-prev="page_q4">上一頁</button>
+                        <button class="btn primary" data-next="page_markdown">下一頁：匯出 Markdown</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================ -->
+            <!-- Page 13: Markdown Export -->
+            <!-- ============================================================ -->
+            <div id="page_markdown" class="page" data-title="Markdown 匯出" data-sub="輸出">
+                <div class="wrap">
+                    <h1>Markdown 匯出</h1>
+                    <p class="hint">這是你的學習紀錄，可複製或下載保存。</p>
+
+                    <div class="card">
+                        <h2>內容預覽</h2>
+                        <textarea id="mdOut" class="mono" style="min-height: 400px;" readonly></textarea>
+                    </div>
+
+                    <div class="row">
+                        <button id="btnCopyMd" class="btn primary">複製內容</button>
+                        <button id="btnDownloadMd" class="btn primary">下載 .md 檔</button>
+                    </div>
+
+                    <div class="row" style="margin-top: 30px;">
+                        <button class="btn primary" data-prev="page_takeaways">上一頁</button>
+                        <button class="btn primary" data-next="page_opening">回到首頁</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // ====================================================================
+        // Config
+        // ====================================================================
+        const APP_VERSION = 'hybrid-teaching-v1.0';
+        const LS_KEY = 'caseToolState_' + APP_VERSION;
+
+        // Google Apps Script endpoint (commented out — enable when ready)
+        // const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/REPLACE_ME/exec';
+
+        // ====================================================================
+        // Value Picker Data
+        // ====================================================================
+        const VALUE_DATA = [
+            {
+                cat: "學生學習體驗",
+                color: "var(--blue)",
+                items: ["學習彈性", "時間自主", "跨地域學習", "多元教材", "重複觀看", "個人化學習"]
+            },
+            {
+                cat: "教師教學效能",
+                color: "var(--green)",
+                items: ["教學創新", "即時回饋", "數據分析", "教材共享", "專業發展", "時間效率"]
+            },
+            {
+                cat: "行政管理效益",
+                color: "var(--purple)",
+                items: ["空間利用", "成本控制", "招生競爭力", "數據決策", "國際合作", "品牌形象"]
+            },
+            {
+                cat: "技術基礎建設",
+                color: "var(--yellow)",
+                items: ["平台穩定性", "資安防護", "系統整合", "頻寬保障", "技術支援", "無障礙設計"]
+            },
+            {
+                cat: "社會與公平性",
+                color: "var(--teal)",
+                items: ["教育普及", "數位平權", "偏鄉學生", "身心障礙友善", "終身學習", "社會流動"]
+            },
+            {
+                cat: "風險與挑戰",
+                color: "var(--red)",
+                items: ["學習動機", "社交隔離", "學術誠信", "教師倦怠", "技術故障", "評量公平性"]
+            }
+        ];
+
+        // ====================================================================
+        // Default State
+        // ====================================================================
+        const DEFAULT_STATE = {
+            // page_intro
+            class_name: '',
+            group_no: '',
+            group_name: '',
+            member_name: '',
+            role: '',
+            // page_opening
+            opening_notes: '',
+            // page_quality
+            quality_notes: '',
+            quality_submitted_at: '',
+            // page_q1
+            q1_choice: '',
+            q1_concerns: [],
+            q1_reason: '',
+            q1_submitted_at: '',
+            // page_q2
+            q2_costs: [],
+            q2_other: '',
+            q2_submitted_at: '',
+            // page_value
+            value_selected_items: [],
+            value_notes: '',
+            value_submitted_at: '',
+            // page_q3
+            q3_choice: '',
+            q3_submitted_at: '',
+            // page_param
+            param_goal: '',
+            param_scope: '',
+            param_training: '',
+            param_risk: '',
+            param_metrics: '',
+            param_experience: '',
+            param_submitted_at: '',
+            // page_debate
+            debate_camp: '',
+            debate_quality: '',
+            debate_cost: '',
+            debate_fairness: '',
+            debate_feasibility: '',
+            debate_support: '',
+            debate_attack: '',
+            debate_submitted_at: '',
+            // page_newplan
+            newplan_type: '',
+            newplan_name: '',
+            newplan_scope: '',
+            newplan_elements: [],
+            newplan_detail: '',
+            newplan_metrics: '',
+            newplan_risk: '',
+            newplan_submitted_at: '',
+            // page_q4
+            q4_choice: '',
+            q4_reason: '',
+            q4_submitted_at: '',
+            // page_takeaways
+            take_notes: '',
+            take_submitted_at: '',
+            // meta
+            __last_saved_at: '',
+        };
+
+        // ====================================================================
+        // Pages
+        // ====================================================================
+        const PAGES = [
+            { id: 'page_opening',    label: '開場討論',       desc: '觀察與提問' },
+            { id: 'page_intro',      label: '基本資料',       desc: '組別與姓名' },
+            { id: 'page_quality',    label: '教學品質分析',   desc: '四面向' },
+            { id: 'page_q1',         label: 'Q1 教學模式投票', desc: '第一次投票' },
+            { id: 'page_q2',         label: 'Q2 成本分析',    desc: '導入成本' },
+            { id: 'page_value',      label: '利害關係人分析',  desc: '價值要素' },
+            { id: 'page_q3',         label: 'Q3 關鍵決策者',  desc: '誰最關鍵？' },
+            { id: 'page_param',      label: '導入方案設計',   desc: '分組任務' },
+            { id: 'page_debate',     label: '辯論攻防',       desc: '攻防討論' },
+            { id: 'page_newplan',    label: '新方案提案',     desc: '第四條路' },
+            { id: 'page_q4',         label: 'Q4 最終投票',    desc: '最終決定' },
+            { id: 'page_takeaways',  label: 'Takeaways',     desc: '重點回顧' },
+            { id: 'page_markdown',   label: 'Markdown 匯出', desc: '下載筆記' },
+        ];
+
+        // ====================================================================
+        // Runtime
+        // ====================================================================
+        let state = loadState();
+        let saveTimer = null;
+
+        const $ = (sel, root = document) => root.querySelector(sel);
+        const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+        const toastEl = document.getElementById('toast');
+
+        // ====================================================================
+        // Utilities
+        // ====================================================================
+        function toast(msg) {
+            toastEl.textContent = msg;
+            toastEl.classList.add('show');
+            setTimeout(() => toastEl.classList.remove('show'), 1600);
+        }
+
+        function nowISO() {
+            return new Date().toISOString();
+        }
+
+        function safeJsonParse(str) {
+            try { return JSON.parse(str); } catch (e) { return null; }
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replaceAll('&', '&amp;')
+                .replaceAll('<', '&lt;')
+                .replaceAll('>', '&gt;')
+                .replaceAll('"', '&quot;')
+                .replaceAll("'", '&#039;');
+        }
+
+        // ====================================================================
+        // State persistence
+        // ====================================================================
+        function loadState() {
+            const raw = localStorage.getItem(LS_KEY);
+            if (!raw) return structuredClone(DEFAULT_STATE);
+            const obj = safeJsonParse(raw);
+            if (!obj || typeof obj !== 'object') return structuredClone(DEFAULT_STATE);
+            return { ...structuredClone(DEFAULT_STATE), ...obj };
+        }
+
+        function scheduleSave() {
+            if (saveTimer) clearTimeout(saveTimer);
+            saveTimer = setTimeout(saveNow, 160);
+        }
+
+        function saveNow() {
+            state.__last_saved_at = nowISO();
+            localStorage.setItem(LS_KEY, JSON.stringify(state));
+            updateKpis();
+            renderMarkdownPreview();
+        }
+
+        // ====================================================================
+        // KPI & hint updates
+        // ====================================================================
+        function updateKpis() {
+            const ok = !!(state.group_no && state.member_name);
+            const kpiId = $('#kpiIdentity');
+            if (kpiId) kpiId.textContent = ok ? '已填入' : '尚未完成';
+
+            setSubmittedHint(state.quality_submitted_at, '#qualitySubmitHint');
+            setSubmittedHint(state.q1_submitted_at, '#q1SubmitHint');
+            setSubmittedHint(state.q2_submitted_at, '#q2SubmitHint');
+            setSubmittedHint(state.value_submitted_at, '#valueSubmitHint');
+            setSubmittedHint(state.q3_submitted_at, '#q3SubmitHint');
+            setSubmittedHint(state.param_submitted_at, '#paramSubmitHint');
+            setSubmittedHint(state.debate_submitted_at, '#debateSubmitHint');
+            setSubmittedHint(state.newplan_submitted_at, '#newplanSubmitHint');
+            setSubmittedHint(state.q4_submitted_at, '#q4SubmitHint');
+            setSubmittedHint(state.take_submitted_at, '#takeawaysSubmitHint');
+        }
+
+        function setSubmittedHint(t, sel) {
+            const el = $(sel);
+            if (!el) return;
+            if (t) {
+                el.textContent = '已送出｜' + t.split('T')[1].split('.')[0];
+                el.style.color = 'var(--green)';
+                el.style.fontWeight = 'bold';
+            } else {
+                el.textContent = '尚未送出。';
+                el.style.color = 'var(--muted)';
+                el.style.fontWeight = 'normal';
+            }
+        }
+
+        // ====================================================================
+        // Drawer
+        // ====================================================================
+        function openDrawer() {
+            $('#drawer').classList.add('open');
+            $('#drawerBackdrop').classList.add('open');
+        }
+        function closeDrawer() {
+            $('#drawer').classList.remove('open');
+            $('#drawerBackdrop').classList.remove('open');
+        }
+
+        // ====================================================================
+        // Navigation
+        // ====================================================================
+        function buildNav() {
+            const list = $('#navList');
+            list.innerHTML = '';
+            for (const p of PAGES) {
+                const li = document.createElement('li');
+                li.className = 'navitem';
+                li.dataset.goto = p.id;
+                li.innerHTML = '<div class="k">' + escapeHtml(p.label) + '</div><div class="d">' + escapeHtml(p.desc) + '</div>';
+                li.addEventListener('click', () => { goToPage(p.id); closeDrawer(); });
+                list.appendChild(li);
+            }
+        }
+
+        function goToPage(pageId) {
+            for (const p of PAGES) {
+                const el = $('#' + p.id);
+                if (!el) continue;
+                el.classList.toggle('active', p.id === pageId);
+            }
+            $$('#navList .navitem').forEach(item => {
+                item.classList.toggle('active', item.dataset.goto === pageId);
+            });
+            const pageEl = $('#' + pageId);
+            if (pageEl) {
+                $('#topTitle').textContent = pageEl.dataset.title;
+                $('#topSubtitle').textContent = pageEl.dataset.sub;
+            }
+            document.querySelector('main').scrollTop = 0;
+            window.scrollTo(0, 0);
+
+            if (pageId === 'page_markdown') renderMarkdownPreview();
+        }
+
+        // ====================================================================
+        // Value Picker (Accordion Chip Picker)
+        // ====================================================================
+        function renderValuePicker() {
+            const area = $('#valuePickerArea');
+            if (!area) return;
+            area.innerHTML = '';
+            if (!Array.isArray(state.value_selected_items)) state.value_selected_items = [];
+
+            VALUE_DATA.forEach((grp) => {
+                const catDiv = document.createElement('div');
+                catDiv.className = 'v-cat';
+
+                const head = document.createElement('div');
+                head.className = 'v-head';
+                head.style.borderLeft = '6px solid ' + grp.color;
+                head.innerHTML = '<span>' + escapeHtml(grp.cat) + '</span> <span>&#9660;</span>';
+
+                const body = document.createElement('div');
+                body.className = 'v-body';
+                const chipContainer = document.createElement('div');
+                chipContainer.className = 'v-chips';
+
+                grp.items.forEach(itemText => {
+                    const chip = document.createElement('div');
+                    chip.className = 'v-chip';
+                    chip.textContent = itemText;
+                    if (state.value_selected_items.includes(itemText)) chip.classList.add('active');
+                    chip.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        chip.classList.toggle('active');
+                        if (chip.classList.contains('active')) {
+                            if (!state.value_selected_items.includes(itemText))
+                                state.value_selected_items.push(itemText);
+                        } else {
+                            state.value_selected_items = state.value_selected_items.filter(x => x !== itemText);
+                        }
+                        scheduleSave();
+                    });
+                    chipContainer.appendChild(chip);
+                });
+
+                body.appendChild(chipContainer);
+                catDiv.appendChild(head);
+                catDiv.appendChild(body);
+                area.appendChild(catDiv);
+
+                head.addEventListener('click', () => {
+                    body.classList.toggle('open');
+                    const arrow = head.querySelector('span:last-child');
+                    arrow.innerHTML = body.classList.contains('open') ? '&#9650;' : '&#9660;';
+                });
+            });
+        }
+
+        // ====================================================================
+        // Data Binding
+        // ====================================================================
+        function bindStateToUI() {
+            $$('[data-key]').forEach(el => {
+                const key = el.dataset.key;
+                el.value = state[key] ?? '';
+            });
+            $$('[data-key-radio]').forEach(el => {
+                const key = el.dataset.keyRadio;
+                el.checked = (state[key] === el.value);
+            });
+            $$('[data-key-check]').forEach(el => {
+                const key = el.dataset.keyCheck;
+                const arr = Array.isArray(state[key]) ? state[key] : [];
+                el.checked = arr.includes(el.value);
+            });
+            updateKpis();
+            renderMarkdownPreview();
+        }
+
+        function wireInputs() {
+            $$('[data-key]').forEach(el => {
+                const key = el.dataset.key;
+                const handler = () => { state[key] = el.value; scheduleSave(); };
+                el.addEventListener('input', handler);
+                el.addEventListener('change', handler);
+            });
+            $$('[data-key-radio]').forEach(el => {
+                const key = el.dataset.keyRadio;
+                el.addEventListener('change', () => {
+                    if (el.checked) { state[key] = el.value; scheduleSave(); }
+                });
+            });
+            $$('[data-key-check]').forEach(el => {
+                const key = el.dataset.keyCheck;
+                el.addEventListener('change', () => {
+                    const arr = Array.isArray(state[key]) ? state[key] : [];
+                    const next = new Set(arr);
+                    if (el.checked) next.add(el.value); else next.delete(el.value);
+                    state[key] = Array.from(next);
+                    scheduleSave();
+                });
+            });
+
+            $$('[data-next]').forEach(btn => {
+                btn.addEventListener('click', () => goToPage(btn.dataset.next));
+            });
+            $$('[data-prev]').forEach(btn => {
+                btn.addEventListener('click', () => goToPage(btn.dataset.prev));
+            });
+
+            const qExp = $('#btnQuickExport');
+            if (qExp) qExp.addEventListener('click', () => goToPage('page_markdown'));
+        }
+
+        // ====================================================================
+        // Identity check
+        // ====================================================================
+        function requireIdentity() {
+            if (!state.group_no) { toast('請先填寫「組別」'); goToPage('page_intro'); return false; }
+            if (!state.member_name) { toast('請先填寫「姓名」'); goToPage('page_intro'); return false; }
+            return true;
+        }
+
+        // ====================================================================
+        // Submit
+        // ====================================================================
+        function buildPayload(eventType) {
+            const base = {
+                app_version: APP_VERSION,
+                client_time_iso: nowISO(),
+                class_name: state.class_name,
+                group_no: state.group_no,
+                group_name: state.group_name,
+                member_name: state.member_name,
+                role: state.role,
+            };
+            const payloads = {
+                quality: { quality_notes: state.quality_notes },
+                q1: { choice: state.q1_choice, concerns: state.q1_concerns, reason: state.q1_reason },
+                q2: { costs: state.q2_costs, other: state.q2_other },
+                value: { selected_values: state.value_selected_items, value_notes: state.value_notes },
+                q3: { choice: state.q3_choice },
+                param: {
+                    goal: state.param_goal, scope: state.param_scope, training: state.param_training,
+                    risk: state.param_risk, metrics: state.param_metrics, experience: state.param_experience
+                },
+                debate: {
+                    camp: state.debate_camp, quality: state.debate_quality, cost: state.debate_cost,
+                    fairness: state.debate_fairness, feasibility: state.debate_feasibility,
+                    support: state.debate_support, attack: state.debate_attack
+                },
+                newplan: {
+                    type: state.newplan_type, name: state.newplan_name, scope: state.newplan_scope,
+                    elements: state.newplan_elements, detail: state.newplan_detail,
+                    metrics: state.newplan_metrics, risk: state.newplan_risk
+                },
+                q4: { choice: state.q4_choice, reason: state.q4_reason },
+                takeaways: { notes: state.take_notes },
+            };
+            return { ...base, ...(payloads[eventType] || {}) };
+        }
+
+        async function submitEvent(eventType) {
+            if (!requireIdentity()) return;
+
+            // Validation
+            if (eventType === 'q1' && !state.q1_choice) { toast('請選擇教學模式'); return; }
+            if (eventType === 'q2' && (!state.q2_costs || state.q2_costs.length === 0)) { toast('請至少選一項成本'); return; }
+            if (eventType === 'q3' && !state.q3_choice) { toast('請選擇關鍵決策者'); return; }
+            if (eventType === 'q4' && !state.q4_choice) { toast('請選擇最終方案'); return; }
+
+            const btnMap = {
+                quality: 'btnSubmitQuality', q1: 'btnSubmitQ1', q2: 'btnSubmitQ2',
+                value: 'btnSubmitValue', q3: 'btnSubmitQ3', param: 'btnSubmitParam',
+                debate: 'btnSubmitDebate', newplan: 'btnSubmitNewPlan',
+                q4: 'btnSubmitQ4', takeaways: 'btnSubmitTakeaways'
+            };
+
+            const btn = $('#' + btnMap[eventType]);
+            const originalText = btn ? btn.textContent : '送出';
+            if (btn) btn.textContent = '傳送中...';
+
+            const body = { action: 'submit', event_type: eventType, payload: buildPayload(eventType) };
+
+            try {
+                // --- Google Apps Script submission (commented out) ---
+                // await fetch(GAS_WEB_APP_URL, { method: 'POST', body: JSON.stringify(body) });
+                await new Promise(r => setTimeout(r, 400));
+
+                const t = nowISO();
+                const tsMap = {
+                    quality: 'quality_submitted_at', q1: 'q1_submitted_at', q2: 'q2_submitted_at',
+                    value: 'value_submitted_at', q3: 'q3_submitted_at', param: 'param_submitted_at',
+                    debate: 'debate_submitted_at', newplan: 'newplan_submitted_at',
+                    q4: 'q4_submitted_at', takeaways: 'take_submitted_at'
+                };
+                if (tsMap[eventType]) state[tsMap[eventType]] = t;
+
+                saveNow();
+                toast('已送出成功');
+                updateKpis();
+            } catch (err) {
+                console.warn(err);
+                toast('送出時發生錯誤');
+            } finally {
+                if (btn) btn.textContent = originalText;
+            }
+        }
+
+        // ====================================================================
+        // Markdown
+        // ====================================================================
+        function renderMarkdownPreview() {
+            const el = $('#mdOut');
+            if (el) el.value = buildMarkdown();
+        }
+
+        function buildMarkdown() {
+            const L = (s) => (s || '').toString().trim();
+            const lines = [];
+
+            lines.push('# 混合教學個案筆記');
+            lines.push('- 班級：' + L(state.class_name));
+            lines.push('- 組別：' + L(state.group_no) + ' / ' + L(state.member_name));
+            lines.push('- 角色：' + L(state.role));
+            lines.push('');
+
+            if (L(state.opening_notes)) {
+                lines.push('## 開場討論');
+                lines.push(L(state.opening_notes));
+                lines.push('');
+            }
+
+            if (L(state.quality_notes)) {
+                lines.push('## 教學品質分析');
+                lines.push(L(state.quality_notes));
+                lines.push('');
+            }
+
+            lines.push('## Q1 教學模式選擇');
+            lines.push('- 方案：' + L(state.q1_choice));
+            if (state.q1_concerns && state.q1_concerns.length)
+                lines.push('- 擔憂：' + state.q1_concerns.join('、'));
+            if (L(state.q1_reason)) lines.push('- 說明：' + L(state.q1_reason));
+            lines.push('');
+
+            lines.push('## Q2 成本分析');
+            if (state.q2_costs && state.q2_costs.length)
+                lines.push('- 成本項目：' + state.q2_costs.join('、'));
+            if (L(state.q2_other)) lines.push('- 其他：' + L(state.q2_other));
+            lines.push('');
+
+            lines.push('## 利害關係人分析');
+            if (state.value_selected_items && state.value_selected_items.length)
+                lines.push('- 關鍵要素：' + state.value_selected_items.join('、'));
+            if (L(state.value_notes)) lines.push('- 分析：\n' + L(state.value_notes));
+            lines.push('');
+
+            lines.push('## Q3 關鍵決策者');
+            lines.push('- 選擇：' + L(state.q3_choice));
+            lines.push('');
+
+            if (L(state.param_goal) || L(state.param_scope)) {
+                lines.push('## 導入方案設計');
+                if (L(state.param_goal)) lines.push('- 核心目標：' + L(state.param_goal));
+                if (L(state.param_scope)) lines.push('- 範圍與時程：' + L(state.param_scope));
+                if (L(state.param_training)) lines.push('- 教師支援：' + L(state.param_training));
+                if (L(state.param_risk)) lines.push('- 副作用：' + L(state.param_risk));
+                if (L(state.param_metrics)) lines.push('- 指標：' + L(state.param_metrics));
+                if (L(state.param_experience)) lines.push('- 經驗分享：' + L(state.param_experience));
+                lines.push('');
+            }
+
+            if (L(state.debate_camp)) {
+                lines.push('## 辯論攻防');
+                lines.push('- 立場：' + L(state.debate_camp));
+                if (L(state.debate_quality)) lines.push('- 教學品質：' + L(state.debate_quality));
+                if (L(state.debate_cost)) lines.push('- 成本效益：' + L(state.debate_cost));
+                if (L(state.debate_fairness)) lines.push('- 公平性：' + L(state.debate_fairness));
+                if (L(state.debate_feasibility)) lines.push('- 可行性：' + L(state.debate_feasibility));
+                if (L(state.debate_support)) lines.push('- 配套：' + L(state.debate_support));
+                if (L(state.debate_attack)) lines.push('- 詰問：' + L(state.debate_attack));
+                lines.push('');
+            }
+
+            if (L(state.newplan_type)) {
+                lines.push('## 新方案');
+                lines.push('- 類型：' + L(state.newplan_type));
+                if (L(state.newplan_name)) lines.push('- 名稱：' + L(state.newplan_name));
+                if (L(state.newplan_scope)) lines.push('- 範圍：' + L(state.newplan_scope));
+                if (state.newplan_elements && state.newplan_elements.length)
+                    lines.push('- 配套：' + state.newplan_elements.join('、'));
+                if (L(state.newplan_detail)) lines.push('- 細節：\n' + L(state.newplan_detail));
+                if (L(state.newplan_metrics)) lines.push('- 指標：' + L(state.newplan_metrics));
+                if (L(state.newplan_risk)) lines.push('- 風險：' + L(state.newplan_risk));
+                lines.push('');
+            }
+
+            lines.push('## Q4 最終選擇');
+            lines.push('- 決定：' + L(state.q4_choice));
+            if (L(state.q4_reason)) lines.push('- 理由：' + L(state.q4_reason));
+            lines.push('');
+
+            if (L(state.take_notes)) {
+                lines.push('## Takeaways');
+                lines.push(L(state.take_notes));
+            }
+
+            return lines.join('\n');
+        }
+
+        // ====================================================================
+        // Init
+        // ====================================================================
+        function init() {
+            buildNav();
+            renderValuePicker();
+            bindStateToUI();
+            wireInputs();
+
+            // Drawer
+            $('#btnMenu').addEventListener('click', openDrawer);
+            $('#btnCloseMenu').addEventListener('click', closeDrawer);
+            $('#drawerBackdrop').addEventListener('click', closeDrawer);
+
+            // Submit buttons
+            const binds = [
+                ['btnSubmitQuality', 'quality'],
+                ['btnSubmitQ1', 'q1'],
+                ['btnSubmitQ2', 'q2'],
+                ['btnSubmitValue', 'value'],
+                ['btnSubmitQ3', 'q3'],
+                ['btnSubmitParam', 'param'],
+                ['btnSubmitDebate', 'debate'],
+                ['btnSubmitNewPlan', 'newplan'],
+                ['btnSubmitQ4', 'q4'],
+                ['btnSubmitTakeaways', 'takeaways'],
+            ];
+            for (const [id, type] of binds) {
+                const el = $('#' + id);
+                if (el) el.addEventListener('click', () => submitEvent(type));
+            }
+
+            // Markdown buttons
+            $('#btnCopyMd').addEventListener('click', () => {
+                const txt = $('#mdOut').value;
+                navigator.clipboard.writeText(txt).then(() => toast('已複製')).catch(() => toast('複製失敗'));
+            });
+            $('#btnDownloadMd').addEventListener('click', () => {
+                const txt = $('#mdOut').value;
+                const blob = new Blob([txt], { type: 'text/markdown;charset=utf-8' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = '混合教學筆記_' + (state.group_no || '未命名') + '.md';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+            });
+
+            // Password unlock
+            const pin = $('#take_pin');
+            const box = $('#take_box');
+            if (pin && box) {
+                pin.addEventListener('input', () => {
+                    if (pin.value.trim().toLowerCase() === 'hybrid') {
+                        box.style.display = '';
+                        $('#take_pin_hint').textContent = '已解鎖';
+                        $('#take_pin_hint').style.color = 'var(--green)';
+                        $('#take_pin_hint').style.fontWeight = 'bold';
+                    } else {
+                        box.style.display = 'none';
+                        $('#take_pin_hint').textContent = '（未解鎖）';
+                        $('#take_pin_hint').style.color = 'var(--muted)';
+                        $('#take_pin_hint').style.fontWeight = 'normal';
+                    }
+                });
+            }
+
+            // Quick export
+            $('#btnQuickExport').addEventListener('click', () => goToPage('page_markdown'));
+
+            // Start on first page
+            goToPage('page_opening');
+        }
+
+        init();
+    </script>
+</body>
+</html>
